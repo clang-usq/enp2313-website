@@ -1,0 +1,22 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Build output
+build/
+dist/
+*.egg-info/
+
+# Local config envs if used
+.env
+.env.*
+
+
+# VSC Editor and os files in windows etc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

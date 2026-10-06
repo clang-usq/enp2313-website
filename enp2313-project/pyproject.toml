@@ -1,0 +1,7 @@
+[project]
+name = "enp2313-project"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.142.2",
+]

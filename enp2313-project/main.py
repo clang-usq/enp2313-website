@@ -1,0 +1,26 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+
+app = FastAPI()
+
+#define the actual directory
+BASE_DIR = Path(__file__).resolve().parent
+
+
+#mounts the static path for js, css and images
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+
+#test routing for the local development API path
+@app.get("/")
+async def root():
+    return {"message" : "Hello World"}
+
+
+#this returns index.html 
+@app.get("/home")
+async def home():
+    return FileResponse(BASE_DIR / "views" / "index.html")
