@@ -1,0 +1,136 @@
+/* use the UniSQ colors
+Yellow is #ffb640
+Pruple is #3c2d4c
+*/
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    background: #ffb640;
+    color: #3c2d4c;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    padding: 48px 24px;
+    background: #3c2d4c;
+    color: white;
+    border-right: 5px solid #ffb640;
+    border-bottom-right-radius: 120px;
+}
+
+.brand {
+    margin: 0 0 48px;
+    color: #ffb640;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+nav a {
+    display: block;
+    padding: 14px 12px;
+    margin-bottom: 8px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+nav a:hover,
+nav a:focus-visible {
+    background: #ffb640;
+    color: #3c2d4c;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 48px;
+    padding: 64px;
+    background: white;
+    border-bottom-left-radius: 120px;
+}
+
+section {
+    margin-bottom: 48px;
+    scroll-margin-top: 24px;
+}
+
+.label {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+h1 {
+    margin-top: 12px;
+    font-size: 40px;
+}
+
+h2 {
+    padding-bottom: 12px;
+    border-bottom: 3px solid #ffb640;
+}
+
+p {
+    line-height: 1.6;
+}
+
+.member {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+/* Place every other member image to the right. */
+.member:nth-of-type(even) {
+    flex-direction: row-reverse;
+}
+
+.member img {
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+ul li {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+/* Generated using AI / Im not well versed in @media - Stack the navigation above the content on smaller screens. */
+@media (max-width: 700px) {
+    .member,
+    .member:nth-of-type(even) {
+        flex-direction: column;
+    }
+
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 24px;
+        border-right: 0;
+        border-bottom: 5px solid #ffb640;
+        border-radius: 0;
+    }
+
+    .brand {
+        margin-bottom: 20px;
+    }
+
+    main {
+        padding: 32px 24px;
+        border-bottom-left-radius: 48px;
+    }
+}

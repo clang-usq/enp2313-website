@@ -1,13 +1,53 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="/static/css/main.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Page Here</title>
+    <title>ENP2313</title>
 </head>
-<h1>Test Page</h1>
 <body>
-    
+    <aside class="sidebar">
+        <p class="brand">ENP2313<br>Engineering Associate Capstone Project</p>
+        <nav>
+            <a href="/home">Home</a>
+            <a href="#detection">Image Classification</a>
+            <a href="/our-team">Our Team</a>
+        </nav>
+    </aside>
+
+    <main>
+        <section id="home">
+            <p class="label">ENP2313 PROJECT</p>
+            <h1>E13A</h1>
+            <h2>Fine-Tuning a Pre-Trained Image Classification Model for Electrical Equipment Recognition</h2>
+            <h3>Scope</h3>
+            <p>Your team has been tasked with developing an image-based recognition system capable of identifying different categories of electrical equipment, such as transformers, circuit breakers, insulators, switchgear, or capacitors, from photographs. Rather than training a deep-learning model from scratch, the project requires fine-tuning an existing pre-trained image classification model, such as one originally trained on ImageNet, to recognize a set of electrical equipment categories relevant to power systems or electrical installations. The project is intended to introduce students to transfer learning, a technique widely used in modern computer vision applications for engineering asset inspection and condition monitoring.</p>
+        </section>
+
+        <section>
+            <h2>Specifications</h2>
+            <ul>
+                <li>The system must classify at least five distinct categories of electrical equipment (e.g., transformer, insulator, switchgear, circuit breaker, capacitor, or other justified categories).</li>
+                <li>An image dataset must be assembled from a publicly available source, laboratory or campus photographs, or a combination of both, with a clearly stated minimum number of images per category. All data sources, licensing, and limitations must be documented.</li>
+                <li>A pre-trained convolutional neural network or vision transformer trained on ImageNet (e.g., ResNet, MobileNet, VGG, or ViT) must be selected as the base model.</li>
+                <li>Transfer learning must be applied by fine-tuning the base model on the electrical equipment dataset, using a clearly justified strategy such as freezing early layers and retraining later layers, or full fine-tuning.</li>
+                <li>The dataset must be divided into appropriate training, validation, and testing subsets.</li>
+                <li>The fine-tuned model must be evaluated using appropriate performance measures such as accuracy, precision, recall, and a confusion matrix.</li>
+                <li>A baseline comparison must be provided against the pre-trained model without fine-tuning, to demonstrate the benefit of the fine-tuning process.</li>
+                <li>The team must investigate the effect of at least one training parameter, such as the number of frozen layers, learning rate, or number of epochs, on classification performance.</li>
+                <li>A block diagram showing the image acquisition, pre-processing, model, and classification output stages must be provided.</li>
+                <li>The design must discuss practical applications of the system, such as automated equipment inspection, asset inventory, or maintenance support, as well as limitations such as dataset size, image quality, and generalizability.</li>
+                <li>software, libraries, model architectures, hyperparameters, and assumptions used in the project must be clearly documented.</li>
+            </ul>
+        </section>
+
+        <section id="instructions">
+            <h2>Instructions</h2>
+            <p>Your team is to fine-tune a pre-trained image classification model to recognize different categories of electrical equipment using Python and an appropriate deep-learning framework such as TensorFlow/Keras or PyTorch. The emphasis is on correctly applying transfer learning and evaluating its effectiveness, rather than designing a new network architecture. The final report must explain the selected base model, dataset preparation, fine-tuning strategy, evaluation results, comparison with the non-fine-tuned baseline, and the practical relevance and limitations of the proposed recognition system.</p>
+        </section>
+    </main>
+
 <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>

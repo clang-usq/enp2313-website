@@ -4,21 +4,24 @@ A simple local dev server using Python and FastAPI, for use with PyTorch and Tor
 
 ## Run locally
 
-Install Python >3.13, then run from the repository folder using:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use python >3.13 . From the repository folder, run:
 
 ```powershell
 cd enp2313-project
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\fastapi.exe dev main.py
+uv sync
+uv run fastapi dev main.py
 ```
 
 Open http://127.0.0.1:8000/home to view the website.
+
+`uv sync` creates the `.venv` environment and installs the project dependencies. You do not need to activate the environment when using `uv run`.
+
+To start the site again later, run `uv run fastapi dev main.py` from `enp2313-project`.
 
 ## Files
 
 - `enp2313-project/main.py`: web server and routes.
 - `enp2313-project/views/`: HTML pages.
-- `enp2313-project/static/`: CSS, JavaScript, and images, served at `/static`.
+- `enp2313-project/static/`: css, js, and images, served at `/static`.
 
-Press `Ctrl+C` to stop the server.
+
