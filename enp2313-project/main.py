@@ -27,3 +27,7 @@ async def home():
 @app.get("/our-team")
 async def our_team():
     return FileResponse(VIEWS / "our_team.html")
+
+@app.get("/image-classifier")
+async def image_classification():
+    return FileResponse(VIEWS / "image_classification.html")

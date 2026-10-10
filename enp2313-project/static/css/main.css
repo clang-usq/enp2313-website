@@ -134,3 +134,11 @@ ul li {
         border-bottom-left-radius: 48px;
     }
 }
+
+
+section .card{
+    background-color: #ffb640;
+    height: 500px;
+    width: 500px;
+    border-radius: 5px;
+}
