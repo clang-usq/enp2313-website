@@ -106,6 +106,11 @@ ul li {
     padding-bottom: 2px;
 }
 
+.card #image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 /* Generated using AI / Im not well versed in @media - Stack the navigation above the content on smaller screens. */
 @media (max-width: 700px) {
     .member,
@@ -139,6 +144,61 @@ ul li {
 section .card{
     background-color: #ffb640;
     height: 500px;
-    width: 500px;
-    border-radius: 5px;
+    width: min(500px, 100%);
+    margin-inline: auto;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.image-upload {
+    position: relative;
+    display: block;
+    width: min(500px, 100%);
+    margin: 16px auto;
+    padding: 16px;
+    border-radius: 10px;
+    background: #ffb640;
+    color: #3c2d4c;
+    font-weight: bold;
+    text-align: center;
+}
+
+.image-upload #load-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.image-upload:hover {
+    background: #3c2d4c;
+    color: white;
+}
+
+
+.results {
+    display: None;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+/* Set the results boxes - May need to add others here */
+.results #classification,
+.results #confidence {
+    width: min(500px, 100%);
+    padding: 18px;
+    border-radius: 10px;
+    background: #3c2d4c;
+    color: white;
+    font-size: 18px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.results #classification {
+    font-weight: bold;
 }

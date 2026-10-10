@@ -18,6 +18,9 @@ Open http://127.0.0.1:8000/home to view the website.
 
 To start the site again later, run `uv run fastapi dev main.py` from `enp2313-project`.
 
+To run the site open to other devices on network use
+`uv run fastapi dev --host 0.0.0.0 --port 8000 `
+
 ## Files
 
 - `enp2313-project/main.py`: web server and routes.
