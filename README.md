@@ -27,4 +27,9 @@ To run the site open to other devices on network use
 - `enp2313-project/views/`: HTML pages.
 - `enp2313-project/static/`: css, js, and images, served at `/static`.
 
+## Screenshots
+### Desktop
+![Desktop Screenshot](./enp2313-project/static/images/desktop.png)
 
+### Phone
+![Phone Mode Screenshot](./enp2313-project/static/images/phone.png)
