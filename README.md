@@ -8,8 +8,8 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use py
 
 ```powershell
 cd enp2313-project
-uv sync
-uv run fastapi dev main.py
+python -m uv sync
+python -m uv run fastapi dev main.py
 ```
 
 Open http://127.0.0.1:8000/home to view the website.
