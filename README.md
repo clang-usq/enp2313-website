@@ -16,7 +16,7 @@ Open http://127.0.0.1:8000/home to view the website.
 
 `uv sync` creates the `.venv` environment and installs the project dependencies. You do not need to activate the environment when using `uv run`.
 
-To start the site again later, run `uv run fastapi dev main.py` from `enp2313-project`.
+To start the site again later, run `python -m uv run fastapi dev main.py` from `enp2313-project`.
 
 To run the site open to other devices on network use
 `uv run fastapi dev --host 0.0.0.0 --port 8000 `
