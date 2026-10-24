@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" href="/static/css/main.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ENP2313</title>
+    <title>AIM | Asset Identification Machine</title>
 </head>
 <body>
     <aside class="sidebar">
-        <p class="brand">ENP2313<br>Engineering Associate Capstone Project</p>
+        <p class="brand">ENP2313<br>Intelligent Electrics</p>
         <nav>
             <a href="/home">Home</a>
             <a href="/image-classifier">Image Classification</a>
@@ -18,34 +18,231 @@
 
     <main>
         <section id="home">
-            <p class="label">ENP2313 PROJECT</p>
-            <h1>E13A</h1>
-            <h2>Fine-Tuning a Pre-Trained Image Classification Model for Electrical Equipment Recognition</h2>
-            <h3>Scope</h3>
-            <p>Your team has been tasked with developing an image-based recognition system capable of identifying different categories of electrical equipment, such as transformers, circuit breakers, insulators, switchgear, or capacitors, from photographs. Rather than training a deep-learning model from scratch, the project requires fine-tuning an existing pre-trained image classification model, such as one originally trained on ImageNet, to recognize a set of electrical equipment categories relevant to power systems or electrical installations. The project is intended to introduce students to transfer learning, a technique widely used in modern computer vision applications for engineering asset inspection and condition monitoring.</p>
+            <p class="label">ENGINEERING APPLICATIONS</p>
+            <h1>Asset Identification Machine</h1>
+            <p>An asset identification tool designed to assist
+                engineering and operational teams with identifying electrical
+                equipment.</p>
+        </section>
+        
+        <section>
+            <h2>About AIM</h2>
+               <p>
+                    AIM uses a machine learning model to classify photographs of electrical
+                    equipment into asset categories. Our aim is to make asset identification
+                    more consistent and reduce the manual effort involved in
+                    sorting electrical equipment images.
+                </p>
+
+                <p>
+                    Our system uses a highly trained model that has been
+                    adapted to recognise electrical network assets. This
+                    approach uses features learned during previous model
+                    training and applies transfer learning to the equipment
+                    categories relevant to this project.
+                </p>
+            </ul>
+        </section>
+ <section>
+            <h2>Purpose and Applications</h2>
+
+            <div class="card">
+                <p>
+                    Electrical network teams regularly work with equipment
+                    photographs and asset information. Identifying equipment
+                    correctly can assist with maintaining accurate asset
+                    records and directing information to the appropriate
+                    engineering teams.
+                </p>
+
+                <p>
+                    AIM is being developed to investigate how machine learning
+                    can support this process by providing an initial
+                    classification from an uploaded photograph.
+                </p>
+
+                <ul>
+                    <li>
+                        <strong>Asset Maintenance:</strong>
+                        Assist with identifying equipment from field
+                        photographs.
+                    </li>
+                    <li>
+                        <strong>Network Data:</strong>
+                        Support the organisation and review of asset images.
+                    </li>
+                    <li>
+                        <strong>Standards and Engineering:</strong>
+                        Provide an additional tool for identifying equipment
+                        types during engineering workflows.
+                    </li>
+                </ul>
+            </div>
         </section>
 
         <section>
-            <h2>Specifications</h2>
-            <ul>
-                <li>The system must classify at least five distinct categories of electrical equipment (e.g., transformer, insulator, switchgear, circuit breaker, capacitor, or other justified categories).</li>
-                <li>Hi trivia time</li>
-                <li>An image dataset must be assembled from a publicly available source, laboratory or campus photographs, or a combination of both, with a clearly stated minimum number of images per category. All data sources, licensing, and limitations must be documented.</li>
-                <li>A pre-trained convolutional neural network or vision transformer trained on ImageNet (e.g., ResNet, MobileNet, VGG, or ViT) must be selected as the base model.</li>
-                <li>Transfer learning must be applied by fine-tuning the base model on the electrical equipment dataset, using a clearly justified strategy such as freezing early layers and retraining later layers, or full fine-tuning.</li>
-                <li>The dataset must be divided into appropriate training, validation, and testing subsets.</li>
-                <li>The fine-tuned model must be evaluated using appropriate performance measures such as accuracy, precision, recall, and a confusion matrix.</li>
-                <li>A baseline comparison must be provided against the pre-trained model without fine-tuning, to demonstrate the benefit of the fine-tuning process.</li>
-                <li>The team must investigate the effect of at least one training parameter, such as the number of frozen layers, learning rate, or number of epochs, on classification performance.</li>
-                <li>A block diagram showing the image acquisition, pre-processing, model, and classification output stages must be provided.</li>
-                <li>The design must discuss practical applications of the system, such as automated equipment inspection, asset inventory, or maintenance support, as well as limitations such as dataset size, image quality, and generalizability.</li>
-                <li>software, libraries, model architectures, hyperparameters, and assumptions used in the project must be clearly documented.</li>
-            </ul>
+            <h2>Equipment Classification</h2>
+
+            <p>
+                The project is focused on five electrical equipment
+                categories:
+            </p>
+
+            <div class="card">
+                <ul>
+                    <li>Transformers</li>
+                    <li>Switchgear</li>
+                    <li>Circuit Breakers</li>
+                    <li>Capacitor Banks</li>
+                    <li>Regulators</li>
+                </ul>
+
+                <p>
+                    Classification performance depends on the quality of the
+                    uploaded image and the equipment represented in the
+                    training dataset. Results should be checked by a
+                    knowledgeable user before being used in asset records or
+                    engineering decisions.
+                </p>
+            </div>
         </section>
 
-        <section id="instructions">
-            <h2>Instructions</h2>
-            <p>Your team is to fine-tune a pre-trained image classification model to recognize different categories of electrical equipment using Python and an appropriate deep-learning framework such as TensorFlow/Keras or PyTorch. The emphasis is on correctly applying transfer learning and evaluating its effectiveness, rather than designing a new network architecture. The final report must explain the selected base model, dataset preparation, fine-tuning strategy, evaluation results, comparison with the non-fine-tuned baseline, and the practical relevance and limitations of the proposed recognition system.</p>
+        <section>
+            <h2>Getting Started</h2>
+
+            <div class="card">
+                <h3>Classify an Equipment Image</h3>
+
+                <p>
+                    Upload a photograph of electrical equipment to obtain a
+                    predicted equipment category and the model's confidence
+                    score.
+                </p>
+
+                <p>
+                    For best results, use a clear image where the equipment
+                    is visible and not significantly obstructed.
+                </p>
+
+                <a href="/image-classifier" class="image-upload">
+                    Open Image Classification
+                </a>
+            </div>
+        </section>
+
+        <section>
+            <h2>Important Information</h2>
+
+            <div class="card">
+                <p>
+                    AIM is intended to assist with equipment identification,
+                    not replace engineering judgement or formal asset
+                    verification. The predicted category may be incorrect,
+                    particularly when images are unclear or equipment types
+                    have similar visual features.
+                </p>
+
+                <p>
+                    Users should verify classifications before using the
+                    results for operational, maintenance or asset management
+                    purposes.
+                </p>
+            </div>
+        </section>
+         <section>
+            <h2>Applications</h2>
+
+            <div class="card">
+                <p>
+                    Identifying equipment correctly and efficiently can assist with maintaining accurate asset
+                    records and directing information to the appropriate
+                    engineering teams.
+                </p>
+
+                <p>
+                    AIM is being developed to investigate how machine learning
+                    can support this process. By providing an initial
+                    classification from an uploaded photograph the image will be sorted into its
+                    appropriate category.
+                </p>
+
+                <ul>
+                    <li>
+                        <strong>Asset Maintenance:</strong>
+                        Assist with identifying equipment from field
+                        photographs.
+                    </li>
+                    <li>
+                        <strong>Network Data:</strong>
+                        Support the organisation and review of asset images.
+                    </li>
+                    <li>
+                        <strong>Standards and Engineering:</strong>
+                        Provide an additional tool for identifying equipment
+                        types during engineering workflows.
+                    </li>
+                </ul>
+            </div>
+        </section>
+         <section>
+            <h2>Equipment Classification</h2>
+
+            <p>
+                Our AIM tool is focused on five electrical equipment
+                categories:
+            </p>
+
+            <div class="card">
+                <ul>
+                    <li>Transformers</li>
+                    <li>Switchgear</li>
+                    <li>Circuit Breakers</li>
+                    <li>Capacitor Banks</li>
+                    <li>Regulators</li>
+                </ul>
+
+                <p>
+                    Classification performance depends on the quality of the
+                    uploaded image. Results should be checked by a
+                    engineer before being used in asset records.
+                </p>
+            </div>
+        </section>
+          <section>
+            <h2>Getting Started</h2>
+
+            <div class="card">
+                <h3>Classify an Equipment Image</h3>
+
+                <p>
+                    Upload a photograph of your electrical equipment to obtain a
+                    predicted equipment category and the model's confidence
+                    score.
+                </p>
+
+                <a href="/image-classifier" class="image-upload">
+                    Open Image Classification
+                </a>
+            </div>
+        </section>
+        <section>
+            <h2>Important Information</h2>
+
+            <div class="card">
+                <p>
+                     Our AIM tool is intended to assist with equipment identification,
+                    not replace engineering judgement or formal asset
+                    verification. The predicted category may be incorrect,
+                    particularly when images are unclear or equipment types
+                    have similar visual features.
+                </p>
+
+                <p>
+                    Users should verify classifications before using the
+                    results for operational, maintenance or asset management
+                    purposes.
+                </p>
+            </div>
         </section>
     </main>
 
