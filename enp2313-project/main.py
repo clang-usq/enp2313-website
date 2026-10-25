@@ -13,23 +13,23 @@ app = FastAPI()
 BASE_DIR = Path(__file__).resolve().parent
 VIEWS = BASE_DIR / "views"
 
+#define the base image directory
+IMAGE_DIR = BASE_DIR / "classification_images"
+
 #define the transformer image directory
 TRANSFORMER_IMAGE_DIR = BASE_DIR / "classification_images" / "transformers"
 
 #define the capacitor bank image directory
 CAPACITOR_IMAGE_DIR = BASE_DIR / "classification_images" / "capacitor_banks"
 
-#define the base image directory
-IMAGE_DIR = BASE_DIR / "classification_images"
+#define the switchgear image directory
+SWITCHGEAR_IMAGE_DIR = BASE_DIR / "classification_images" / "switchgear"
 
-#define the base image directory
-IMAGE_DIR = BASE_DIR / "classification_images"
+#define the circuit breaker image directory
+CIRCUIT_BREAKER_IMAGE_DIR = BASE_DIR / "classification_images" / "circuit_breaker"
 
-#define the base image directory
-IMAGE_DIR = BASE_DIR / "classification_images"
-
-#define the base image directory
-IMAGE_DIR = BASE_DIR / "classification_images"
+#define the regulator image directory
+REGULATOR_IMAGE_DIR = BASE_DIR / "classification_images" / "regulator"
 
 #mounts the static path for js, css and images
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
