@@ -148,7 +148,7 @@ section .card:has(#image) {
 
 /* Image upload button */
 
-.image-upload {
+.button-formatting {
     position: relative;
     display: block;
     width: min(500px, 100%);
