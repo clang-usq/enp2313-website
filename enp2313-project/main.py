@@ -13,6 +13,7 @@ app = FastAPI()
 BASE_DIR = Path(__file__).resolve().parent
 VIEWS = BASE_DIR / "views"
 
+######defining all image directories
 #define the base image directory
 IMAGE_DIR = BASE_DIR / "classification_images"
 
@@ -34,10 +35,25 @@ REGULATOR_IMAGE_DIR = BASE_DIR / "classification_images" / "regulator"
 #mounts the static path for js, css and images
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
-###define directory with OS=
+###define directories with OS
 #check if the directory exists, if not create it
 if not os.path.exists(IMAGE_DIR):
-    IMAGE_DIR.mkdir(parents=True, exist_ok=True)  
+    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+if not os.path.exists(TRANSFORMER_IMAGE_DIR):
+    TRANSFORMER_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+if not os.path.exists(CAPACITOR_IMAGE_DIR):
+    CAPACITOR_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+if not os.path.exists(SWITCHGEAR_IMAGE_DIR):
+    SWITCHGEAR_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+if not os.path.exists(CIRCUIT_BREAKER_IMAGE_DIR):
+    CIRCUIT_BREAKER_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+if not os.path.exists(REGULATOR_IMAGE_DIR):
+    REGULATOR_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 #mount directory using fastapi
 
