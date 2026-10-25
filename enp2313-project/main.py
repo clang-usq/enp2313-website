@@ -33,6 +33,14 @@ async def our_team():
 async def image_classification():
     return FileResponse(VIEWS / "image_classification.html")
 
+
+@app.get("/example-endpoint")
+async def example_endpoint():
+    b = 4
+    c = 5
+    a = b + c
+    return {"returned_data" : a}
+
 #this is the Sqlite database path for the local development API path
 with sqlite3.connect("classifiedSubstationAssets.db") as conn:
     cursor = conn.cursor()
