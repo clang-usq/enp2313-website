@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+import sqlite3
 
 app = FastAPI()
 
@@ -31,3 +32,10 @@ async def our_team():
 @app.get("/image-classifier")
 async def image_classification():
     return FileResponse(VIEWS / "image_classification.html")
+
+#this is the Sqlite database path for the local development API path
+with sqlite3.connect("classifiedSubstationAssets.db") as conn:
+    cursor = conn.cursor()
+    cursor.execute("CREATE TABLE IF NOT EXISTS classifiedSubstationAssets (id INTEGER PRIMARY KEY, classification TEXT, confidence REAL, latitude REAL, longitude REAL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)")
+    cursor.execute("INSERT INTO classifiedSubstationAssets (classification, confidence) VALUES (?, ?)", ("transformer", 0.95))
+    conn.commit()
