@@ -41,6 +41,10 @@ async def example_endpoint():
     a = b + c
     return {"returned_data" : a}
 
+@app.get("/system-overview")
+async def system_overview():
+    return FileResponse( VIEWS / "system_overview.html")
+
 #this is the Sqlite database path for the local development API path
 with sqlite3.connect("classifiedSubstationAssets.db") as conn:
     cursor = conn.cursor()
