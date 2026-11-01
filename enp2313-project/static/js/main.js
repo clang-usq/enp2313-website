@@ -21,7 +21,7 @@ const confidenceEstimate = document.getElementById('confidence');
 const classificationLabel = document.getElementById('classification');
 
 if (image && imageInput) {
-    imageInput.addEventListener('change', (event) => {
+    imageInput.addEventListener('change', async (event) => {
 
         //Grab first file
         const file = event.target.files[0];
@@ -38,7 +38,28 @@ if (image && imageInput) {
             
             //I need to add the SQL input here but the code is in python
         };
+
         reader.readAsDataURL(file);
+
+        const imageData = new FormData();
+        imageData.append("image", file);
+
+        try {
+            const response = await fetch('/upload', {
+                method : 'POST',
+                body : imageData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Upload Failed: ${response.status}`);
+            }
+            const data = await response.json();
+            console.log("Response from API:", data);
+        }
+        catch(error) {
+            console.log("Could not upload image", error);
+        }
+
     });
 }
 

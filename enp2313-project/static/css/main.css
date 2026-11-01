@@ -208,6 +208,20 @@ section .card:has(#image) {
     font-weight: bold;
 }
 
+/* System overview diagram */
+
+.system-overview .mermaid {
+    margin: 24px 0;
+    overflow-x: auto;
+    font-family: Arial, sans-serif;
+}
+
+.system-overview .mermaid svg {
+    display: block;
+    min-width: 480px;
+    margin-inline: auto;
+}
+
 /* Team member profiles */
 
 .member {
