@@ -52,6 +52,86 @@
                 uploadImage -->|POST| receiveImage
                 returnResult -->|JSON| showResult
             </pre>
+
+
+            <h2>File Upload Model</h2>
+            <p>Mode Psuedocode</p>
+            <p>See docs here - <a href="https://fastapi.tiangolo.com/tutorial/request-files/">Fast API upload docs</a></p>
+            <pre class="mermaid">
+                flowchart LR
+                    subgraph serverInit[FastAPI Server Startup]
+                    direction TB
+                        loadModel("Load the trained PyTorch Model")
+                        loadClassNames("Load the class names")
+                        prepareModel("Prepare the model for predictions")
+
+                        loadModel --> loadClassNames --> prepareModel
+                    end
+                    subgraph serverRun[API Service Running]
+                    direction TB
+                        waitForPostRequest("Wait for POST request")
+
+                        subgraph prepareImages[Prepare Images for PyTorch]
+                        direction TB
+                            prepareImage("Prepare the image for processing")
+                            resizeImage("Resize the image for ResNet18")
+                            convertToTensor("Convert the Image to a Tensor")
+
+                            prepareImage --> resizeImage --> convertToTensor
+                        end
+
+                        subgraph runPyTorchModel["PyTorch Model"]
+                        direction TB
+                            passImageToModel("PyTorch model runs on image")
+                            returnImageDetails("Predicted class and confidence")
+
+                            passImageToModel --> returnImageDetails
+                        end
+
+                        subgraph folderCreation["Folder Creation and Storage"]
+                        direction LR
+                            folderExist{"Does Folder exist?"}
+                            storeImage("Store Image in folder")
+                            createClassFolder("Create new class folder")
+
+                            folderExist -->|Yes| storeImage
+                            folderExist --> |No| createClassFolder --> storeImage
+                        end
+
+                        subgraph saveDetailsToDatabase["Save data/metadata to SQLite db"]
+                            storeMetaData("Save info to db")
+                        end
+
+                        returnResult("Return class and confidence")
+
+                        waitForPostRequest --> prepareImages
+                        prepareImages --> runPyTorchModel
+                        runPyTorchModel --> folderCreation
+                        folderCreation --> saveDetailsToDatabase
+                        saveDetailsToDatabase --> returnResult
+                    end
+
+
+                    subgraph frontend[Web Page]
+                    direction TB
+                        selectImage("Select an image")
+                        uploadImage("Upload image")
+                        showResult("Display class and confidence")
+
+                        selectImage --> uploadImage
+                    end
+
+                    startup(On Startup) --> serverInit
+
+                    serverInit --> serverRun
+                    frontend -->|POST| serverRun
+                    serverRun -->|JSON| frontend
+
+                    uploadImage --> showResult
+
+                    
+
+            </pre>
         </section>
 
 
