@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import sqlite3
@@ -47,7 +47,14 @@ async def system_overview():
 
 
 
-
+@app.post("/upload")
+async def upload_image(image: UploadFile):
+    print('Running upload_image fn()')
+    try: 
+        contents = await image.read()
+        return {"file" : image.filename, "image_size" : len(contents)}
+    finally:
+        await image.close()
 
 
 
