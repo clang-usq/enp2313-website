@@ -289,3 +289,26 @@ input:focus-visible {
         height: min(500px, 80vw);
     }
 }
+/* Asset database table */
+.asset-table-wrapper {
+    overflow-x: auto;
+}
+
+.asset-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.asset-table th,
+.asset-table td {
+    padding: 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.asset-table th {
+    background: var(--dark);
+    color: var(--white);
+}

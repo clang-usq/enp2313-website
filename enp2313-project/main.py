@@ -1,11 +1,13 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi import UploadFile
+from fastapi import HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-import sqlite3
 from contextlib import closing
 from datetime import datetime
+import sqlite3
 import os
 
 app = FastAPI()
@@ -138,14 +140,45 @@ async def our_team():
 async def image_classification():
     return FileResponse(VIEWS / "image_classification.html")
 
-#this is the Sqlite database path for the local development API path
+#this is for the asset database summary page pulls from sqlite database and returns the html page
+@app.get("/asset-database")
+async def asset_database():
+    return FileResponse(VIEWS / "asset_database.html")
+
+#this will create a database table for the classified assets if it doesnt exist
 with closing(sqlite3.connect(DATABASE_PATH, timeout=10)) as conn:
     cursor = conn.cursor()
     cursor.execute("CREATE TABLE IF NOT EXISTS classifiedSubstationAssets (id INTEGER PRIMARY KEY AUTOINCREMENT, classification TEXT, confidence REAL, latitude REAL, longitude REAL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP, file_path TEXT)")
     conn.commit()
 
+#this is an example API endpoint for testing the database table connection
 @app.get("/api/example-endpoint")
 async def example_endpoint():
     equipment_classification = "transformer"
     confidence = 0.95
     return {"classification" : equipment_classification, "confidence" : confidence}
+
+#return saved asset records for the websites database page
+@app.get("/api/assets")
+def get_assets():
+    with closing(sqlite3.connect(DATABASE_PATH, timeout=10)) as conn:
+        #allow database columns to be accessed by their names
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+
+        #Read all saved assets, with the newest records first
+        cursor.execute("SELECT id, classification, confidence, latitude, longitude, timestamp, file_path FROM classifiedSubstationAssets ORDER BY id DESC")
+        assets = cursor.fetchall()
+    #convert the database rows into dictionaries for the JSON response
+    return [dict(asset) for asset in assets]
+
+#this is the API endpoint for uploading images
+@app.post("/upload")
+async def upload_image(image: UploadFile):
+    try:
+        image_bytes = await image.read()
+        if not image_bytes:
+            raise HTTPException(status_code=400, detail="The uploaded file is empty")
+        return {"file": image.filename, "image_size": len(image_bytes)}
+    finally:
+        await image.close()
