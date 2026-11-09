@@ -39,8 +39,8 @@ CIRCUIT_BREAKER_IMAGE_DIR = BASE_DIR / "classification_images" / "circuit_breake
 #define the regulator image directory
 REGULATOR_IMAGE_DIR = BASE_DIR / "classification_images" / "regulator"
 
-#define each classification to existing directories
-CLASS_FOLDERS = {"transformer": TRANSFORMER_IMAGE_DIR, "capacitor bank": CAPACITOR_IMAGE_DIR, "switchgear": SWITCHGEAR_IMAGE_DIR, "circuit breaker": CIRCUIT_BREAKER_IMAGE_DIR, "regulator": REGULATOR_IMAGE_DIR,}
+#define each classification to existing directories and map them to the model's class names
+CLASS_FOLDERS = {"capacitor banks": CAPACITOR_IMAGE_DIR, "circuit breakers": CIRCUIT_BREAKER_IMAGE_DIR, "regulator": REGULATOR_IMAGE_DIR, "switchgear": SWITCHGEAR_IMAGE_DIR, "transformer": TRANSFORMER_IMAGE_DIR}
 
 #define the function to get the asset folder based on classification
 def get_asset_folder(classification):
@@ -60,6 +60,7 @@ def save_classified_asset(image_bytes, filename, classification, confidence, lat
 
     classification = classification.strip().lower()
 
+    #Should add a cut off confidence threshold here to prevent saving low confidence predictions | ###TBC####
     confidence = float(confidence)
     if not 0 <= confidence <= 1:
         raise ValueError("Confidence must be between 0 and 1")
@@ -155,7 +156,7 @@ async def example_endpoint():
 async def system_overview():
     return FileResponse( VIEWS / "system_overview.html")
 
-#this is the API endpoint for uploading images
+#this is the API endpoint for uploading, classifying and saving the images database records
 @app.post("/upload")
 async def upload_image(image: UploadFile):
     print('Running upload_image fn()')
@@ -163,15 +164,25 @@ async def upload_image(image: UploadFile):
         contents = await image.read()
         if not contents:
             raise HTTPException(status_code=400, detail="The uploaded file is empty")
-        
+
+        #use the supported image file formats by the storage function only
+        if not image.filename or Path(image.filename).suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            raise HTTPException(status_code=400, detail="Please use image file formats: JPG, JPEG, PNG or WebP only")
+
         #this is set up is new for the images to be sent to the model setup in aim.py for classification
         result = await run_in_threadpool(classify_image, contents)
 
-        #this obtains the models predictions and pushes to the website
-        return {"file": image.filename, "image_size": len(contents), "classification": result["classification"], "confidence": result["confidence"]}
+        #use the class name returned by the model
+        classification = result["classification"]
+
+        #save the image and send its details to SQLite
+        saved_asset = await run_in_threadpool(save_classified_asset, contents, image.filename, classification, result["confidence"])
+
+        #receive the details in the webpage after saving to SQlite database has completed
+        return {"file": image.filename, "image_size": len(contents), **saved_asset}
+
     except UnidentifiedImageError:
         raise HTTPException(status_code=400, detail="The uploaded file could not be recognised as an image")
-    
     finally:
         await image.close()
 

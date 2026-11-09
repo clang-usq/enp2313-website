@@ -5,31 +5,37 @@ const classificationRequestButton = document.getElementById('classification-requ
 
 //upload button on the classification page
 if (classificationRequestButton) {classificationRequestButton.addEventListener('click', uploadImage);}
-async function uploadImage() 
-    {const file = imageInput.files[0];
-    results.style.display = 'flex';
-    confidenceEstimate.textContent = '';
+let uploadInProgress = false;
 
-    if (!file) {classificationLabel.textContent = 'Choose an image first.';return;}
-    classificationLabel.textContent = 'Uploading image...';
-    const imageData = new FormData(); imageData.append('image', file);
+async function uploadImage() {
+    //this will block uploads preventing multiple uploads at the same time
+    if (uploadInProgress) return;
 
-    try {const response = await fetch('/upload', {method: 'POST', body: imageData});
+    const file = imageInput.files[0]; results.style.display = 'flex'; confidenceEstimate.textContent = '';
+
+    if (!file) {classificationLabel.textContent = 'Choose an image first.'; return;}
+
+    uploadInProgress = true; classificationLabel.textContent = 'Classifying and saving image...';
+
+    try {const imageData = new FormData(); imageData.append('image', file);
+        const response = await fetch('/upload', {method: 'POST', body: imageData});
         const data = await response.json();
-        //Keep the result matched to the currently selected image.
+
+        //keep the response matched to the current image.
         if (imageInput.files[0] !== file) return;
 
-        if (!response.ok) {throw new Error(`Server returned status ${response.status}`);}
+        if (!response.ok) {throw new Error(data.detail || `Server returned status ${response.status}`)}
 
-        console.log('Upload response:', data);
-        classificationLabel.textContent = `Image received: ${data.file}`;
-        confidenceEstimate.textContent = 'Classification is not available yet.';}
+        classificationLabel.textContent = `Classification: ${data.classification} | Saved asset ID: ${data.id}`;
+        confidenceEstimate.textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`}
 
-        catch (error) {if (imageInput.files[0] !== file) return;
-
+    catch (error) {if (imageInput.files[0] !== file) return;
         classificationLabel.textContent = `Upload failed: ${error.message}`;
         confidenceEstimate.textContent = '';
-        console.error('Upload error:', error);}}
+        console.error('Upload error:', error)}
+
+     finally {uploadInProgress = false}
+}
 
 //image constants 
 const image = document.getElementById('image');
@@ -43,50 +49,21 @@ const confidenceEstimate = document.getElementById('confidence');
 //class element
 const classificationLabel = document.getElementById('classification');
 
+//Show the selected image before uploading it
 if (image && imageInput) {
-    imageInput.addEventListener('change', async (event) => {
-
-        //Grab first file
+    imageInput.addEventListener('change', (event) => {
         const file = event.target.files[0];
-
-        //return if nothing selected return 
         if (!file) return;
-            
-        classificationLabel.textContent = 'Image selected. Click Classify Image to upload.';
-        confidenceEstimate.textContent = '';
 
-        //use filereader api to handle serving to backend ///TODO
+        classificationLabel.textContent = 'Image selected. Click Classify Image to upload.'; confidenceEstimate.textContent = '';
+
         const reader = new FileReader();
-        reader.onload = () => {
+
+        reader.onload = () => {if (imageInput.files[0] !== file) return;
             image.src = reader.result;
             image.hidden = false;
-            results.style.display = 'flex';
-            
-            //I need to add the SQL input here but the code is in python
-        };
-
-        reader.readAsDataURL(file);
-
-        const imageData = new FormData();
-        imageData.append("image", file);
-
-        try {
-            const response = await fetch('/upload', {
-                method : 'POST',
-                body : imageData
-            });
-
-            if (!response.ok) {
-                throw new Error(`Upload Failed: ${response.status}`);
-            }
-            const data = await response.json();
-            console.log("Response from API:", data);
-        }
-        catch(error) {
-            console.log("Could not upload image", error);
-        }
-
-    });
+            results.style.display = 'flex'}; reader.readAsDataURL(file)
+    })
 }
 
 //this is the asset database summary page .js
