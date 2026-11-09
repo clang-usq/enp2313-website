@@ -161,7 +161,10 @@ async def upload_image(image: UploadFile):
     finally:
         await image.close()
 
-
+#this is for the asset database summary page pulls from sqlite database and returns the html page
+@app.get("/asset-database")
+async def asset_database():
+    return FileResponse(VIEWS / "asset_database.html")
 
 
 
