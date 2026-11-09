@@ -8,6 +8,11 @@ from datetime import datetime
 import sqlite3
 import os
 
+#model image uploads & run imports:
+from aim import classify_image
+from PIL import UnidentifiedImageError
+from fastapi.concurrency import run_in_threadpool
+
 app = FastAPI()
 
 #define the actual directory
@@ -158,7 +163,15 @@ async def upload_image(image: UploadFile):
         contents = await image.read()
         if not contents:
             raise HTTPException(status_code=400, detail="The uploaded file is empty")
-        return {"file": image.filename, "image_size": len(contents)}
+        
+        #this is set up is new for the images to be sent to the model setup in aim.py for classification
+        result = await run_in_threadpool(classify_image, contents)
+
+        #this obtains the models predictions and pushes to the website
+        return {"file": image.filename, "image_size": len(contents), "classification": result["classification"], "confidence": result["confidence"]}
+    except UnidentifiedImageError:
+        raise HTTPException(status_code=400, detail="The uploaded file could not be recognised as an image")
+    
     finally:
         await image.close()
 
