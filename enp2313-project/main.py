@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile
+from fastapi import FastAPI, UploadFile, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import closing
@@ -150,14 +150,15 @@ async def example_endpoint():
 async def system_overview():
     return FileResponse( VIEWS / "system_overview.html")
 
-
-
+#this is the API endpoint for uploading images
 @app.post("/upload")
 async def upload_image(image: UploadFile):
     print('Running upload_image fn()')
-    try: 
+    try:
         contents = await image.read()
-        return {"file" : image.filename, "image_size" : len(contents)}
+        if not contents:
+            raise HTTPException(status_code=400, detail="The uploaded file is empty")
+        return {"file": image.filename, "image_size": len(contents)}
     finally:
         await image.close()
 
@@ -169,7 +170,7 @@ async def asset_database():
 
 
 #this is the Sqlite database path for the local development API path
-with sqlite3.connect("classifiedSubstationAssets.db") as conn:
+with closing(sqlite3.connect(DATABASE_PATH, timeout=10)) as conn:
     cursor = conn.cursor()
     cursor.execute("CREATE TABLE IF NOT EXISTS classifiedSubstationAssets (id INTEGER PRIMARY KEY AUTOINCREMENT, classification TEXT, confidence REAL, latitude REAL, longitude REAL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP, file_path TEXT)")
     conn.commit()
@@ -195,13 +196,3 @@ def get_assets():
     #convert the database rows into dictionaries for the JSON response
     return [dict(asset) for asset in assets]
 
-#this is the API endpoint for uploading images
-@app.post("/upload")
-async def upload_image(image: UploadFile):
-    try:
-        image_bytes = await image.read()
-        if not image_bytes:
-            raise HTTPException(status_code=400, detail="The uploaded file is empty")
-        return {"file": image.filename, "image_size": len(image_bytes)}
-    finally:
-        await image.close()
