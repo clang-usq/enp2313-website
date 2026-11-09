@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, HTTPException
+from fastapi import FastAPI, UploadFile, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import closing
@@ -122,14 +122,10 @@ if not os.path.exists(CIRCUIT_BREAKER_IMAGE_DIR):
 if not os.path.exists(REGULATOR_IMAGE_DIR):
     REGULATOR_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
-#mount directory using fastapi
-
-
 #test routing for the local development API path
 @app.get("/")
 async def root():
     return await home()
-
 
 #this returns index.html 
 @app.get("/home")
@@ -143,7 +139,6 @@ async def our_team():
 @app.get("/image-classifier")
 async def image_classification():
     return FileResponse(VIEWS / "image_classification.html")
-
 
 @app.get("/example-endpoint")
 async def example_endpoint():
@@ -208,15 +203,20 @@ async def example_endpoint():
 
 #return saved asset records for the websites database page
 @app.get("/api/assets")
-def get_assets():
+def get_assets(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100)):
+    offset = (page - 1) * page_size
+
     with closing(sqlite3.connect(DATABASE_PATH, timeout=10)) as conn:
         #allow database columns to be accessed by their names
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
+        #count all saved records to calculate the number of pages
+        cursor.execute("SELECT COUNT(*) AS total FROM classifiedSubstationAssets")
+        total = cursor.fetchone()["total"]
 
         #Read all saved assets, with the newest records first
-        cursor.execute("SELECT id, classification, confidence, latitude, longitude, timestamp, file_path FROM classifiedSubstationAssets ORDER BY id DESC")
+        cursor.execute("SELECT id, classification, confidence, latitude, longitude, timestamp, file_path FROM classifiedSubstationAssets ORDER BY id DESC LIMIT ? OFFSET ?", (page_size, offset))
         assets = cursor.fetchall()
-    #convert the database rows into dictionaries for the JSON response
-    return [dict(asset) for asset in assets]
+    #return the records and pagination information.
+    return {"items": [dict(asset) for asset in assets], "total": total, "page": page, "page_size": page_size, "total_pages": (total + page_size - 1) // page_size}
 

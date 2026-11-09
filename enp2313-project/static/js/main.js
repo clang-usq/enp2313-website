@@ -68,21 +68,48 @@ if (image && imageInput) {
 
 //this is the asset database summary page .js
 //pull saved asset records from the Python API.
-async function loadAssets() {
+async function loadAssets(page = 1) {
     const status = document.getElementById('database-status');
     const tableBody = document.getElementById('asset-table-body');
+    const previousButton = document.getElementById('previous-page');
+    const nextButton = document.getElementById('next-page');
+    const pageInfo = document.getElementById('page-info');
 
-    //stop here if this page does not contain the database table.
-    if (!status || !tableBody) return;
+    //stop here if this page does not contain the database table and controls.
+    if (!status || !tableBody || !previousButton || !nextButton || !pageInfo) return;
+    
+    //remember the button states in case loading fails.
+    const previousWasDisabled = previousButton.disabled;
+    const nextWasDisabled = nextButton.disabled;
 
+    //prevent more page clicks while the request is running.
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    status.textContent = 'Loading saved assets...';
     try {
-        const response = await fetch('/api/assets');
+        const response = await fetch(`/api/assets?page=${page}&page_size=25`);
 
         if (!response.ok) {
             throw new Error(`Server returned status ${response.status}`);
         }
 
-        const assets = await response.json();
+        const data = await response.json();
+        const assets = data.items;
+
+        //show the current page and total number of pages.
+        pageInfo.textContent = data.total === 0
+            ? 'No pages'
+            : `Page ${data.page} of ${data.total_pages}`;
+
+        //disable buttons when there is no previous or next page.
+        previousButton.disabled = data.total === 0 || data.page <= 1;
+        nextButton.disabled = data.total === 0 || data.page >= data.total_pages;
+
+        //load the requested page when a button is clicked.
+        previousButton.onclick = () => loadAssets(data.page - 1);
+        nextButton.onclick = () => loadAssets(data.page + 1);
+
+        //clear the previous rows before displaying this page.
         tableBody.replaceChildren();
 
         if (assets.length === 0) {
@@ -114,8 +141,10 @@ async function loadAssets() {
             }
         }
 
-        status.textContent = `${assets.length} saved asset record(s).`;
+        status.textContent = `Showing ${assets.length} of ${data.total} saved asset records.`;
     } catch (error) {
+        previousButton.disabled = previousWasDisabled;
+        nextButton.disabled = nextWasDisabled;
         status.textContent = `Unable to load saved assets: ${error.message}`;
         console.error('Database loading error:', error);
     }
