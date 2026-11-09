@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADS | Asset Database Summary</title>
+</head>
+<body>
+    <aside class="sidebar">
+        <p class="brand">ENP2313<br>Engineering Associate Capstone Project</p>
+        <nav>
+            <a href="/home">Home</a>
+            <a href="/image-classifier">Image Classification</a>
+            <a href="/our-team">Our Team</a>
+            <a href="/asset-database" class="active" aria-current="page">Asset Database Summary</a>
+        </nav>
+    </aside>
+
+    <main>
+        <section>
+            <p class="label">ENP2313 PROJECT</p>
+            <h1>Asset Database</h1>
+            <p>View saved asset classifications and their stored file locations.</p>
+
+            <p id="database-status" role="status">Loading saved assets...</p>
+
+            <div class="asset-table-wrapper">
+                <table class="asset-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Classification</th>
+                            <th scope="col">Confidence</th>
+                            <th scope="col">Latitude</th>
+                            <th scope="col">Longitude</th>
+                            <th scope="col">Saved (UTC)</th>
+                            <th scope="col">File path</th>
+                        </tr>
+                    </thead>
+                    <tbody id="asset-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/main.js" defer></script>
+</body>
+</html>

@@ -23,3 +23,7 @@ Thumbs.db
 
 # Database
 classifiedSubstationAssets.db
+classifiedSubstationAssets_Old.db
+
+# Image storage
+enp2313-project/classification_images/
