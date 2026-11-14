@@ -6,12 +6,12 @@ from pathlib import Path
 from io import BytesIO
 import torch
 from PIL import Image, ImageOps
-from torchvision.models import resnet18, ResNet18_Weights
+from torchvision.models import resnet50, ResNet50_Weights
 
 
 #locate the saved model relative to this Python file
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = (BASE_DIR / "models" / "equipment_classifier_10epochs_lr0.001_batch4.pth")
+MODEL_PATH = BASE_DIR / "models" / "equipment_classifier_resnet50_20epochs_lr0.0001_batch4.pth"
 
 #read the saved checkpoint and load its tensors onto the CPU
 checkpoint = torch.load(MODEL_PATH, map_location="cpu", weights_only=True,)
@@ -19,21 +19,25 @@ checkpoint = torch.load(MODEL_PATH, map_location="cpu", weights_only=True,)
 #keep the class names in their saved prediction order
 class_names = checkpoint["classes"]
 
-#build the ResNet18 structure with the correct number of outputs
-model = resnet18(weights=None)
+#build the ResNet50 model with one output per equipment class
+model = resnet50(weights=None)
 model.fc = torch.nn.Linear(model.fc.in_features, len(class_names))
 
-#apply the saved trained weights.
+#apply the saved trained weights
 model.load_state_dict(checkpoint["model_state_dict"], strict=True)
 
 #set the model to evaluation mode for predictions
 model.eval()
 
-#image preprocessing reference:
+#ResNet18 image preprocessing reference:
 #https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
 
-#resize, centre crop and normalise the image for the model
-preprocess = ResNet18_Weights.IMAGENET1K_V1.transforms()
+#ResNet50 image preprocessing reference:
+#https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html
+
+
+#Resize the shorter side to 232 pixels, centre crop to 224, then normalise
+preprocess = ResNet50_Weights.IMAGENET1K_V2.transforms()
 
 def classify_image(contents):
     if not contents:
