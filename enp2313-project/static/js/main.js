@@ -6,13 +6,13 @@ const classificationRequestButton = document.getElementById('classification-requ
 //upload button on the classification page
 if (classificationRequestButton) {classificationRequestButton.addEventListener('click', uploadImage);}
 let uploadInProgress = false;
-let imageWasSaved = false;
+let readyForNextImage = false;
 
 async function uploadImage() {
     //this will block uploads preventing multiple uploads at the same time
     if (uploadInProgress) return;
 
-    if (imageWasSaved) {imageInput.click(); return}
+    if (readyForNextImage) {imageInput.click(); return}
 
     const file = imageInput.files[0]; results.style.display = 'flex'; confidenceEstimate.textContent = '';
 
@@ -27,8 +27,10 @@ async function uploadImage() {
         //keep the response matched to the current image
         if (imageInput.files[0] !== file) return;
 
+        //offer another image after a save or when this file cannot be used
+        if (data.saved === true || response.status === 400 || response.status === 415) {readyForNextImage = true; classificationRequestButton.textContent = 'Choose Another Image'}
         if (!response.ok) {throw new Error(data.detail || `Server returned status ${response.status}`)}
-        if (data.saved === true) {imageWasSaved = true; classificationRequestButton.textContent = 'Choose Another Image'}
+
         const displayNames = {"capacitor banks": "Capacitor Bank", "circuit breakers": "Circuit Breaker", "regulator": "Regulator", "switchgear": "Switchgear", "transformer": "Transformer"};
         const prediction = displayNames[data.prediction] ?? data.prediction;
 
@@ -62,7 +64,7 @@ if (image && imageInput) {
         const file = event.target.files[0];
         if (!file) return;
 
-        imageWasSaved = false; classificationRequestButton.textContent = 'Classify Image';
+        readyForNextImage = false; classificationRequestButton.textContent = 'Classify Image';
         classificationLabel.textContent = 'Image selected. Click Classify Image to upload.'; confidenceEstimate.textContent = '';
         const reader = new FileReader();
         reader.onload = () => {if (imageInput.files[0] !== file) return;

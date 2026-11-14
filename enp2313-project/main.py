@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from certifi import contents
+from certifi import contents
 from fastapi import FastAPI, UploadFile, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -10,9 +12,12 @@ import os
 
 #model image uploads & run imports:
 from aim import classify_image
-from PIL import UnidentifiedImageError
+from io import BytesIO
+from PIL import Image, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 from fastapi.concurrency import run_in_threadpool
 
+register_heif_opener()
 app = FastAPI()
 
 #define the actual directory
@@ -164,6 +169,27 @@ async def example_endpoint():
 async def system_overview():
     return FileResponse( VIEWS / "system_overview.html")
 
+#this function prepares the uploaded image for storage, converting HEIF and AVIF images to PNG
+def prepare_upload(contents):
+    #use the detected image format to choose the storage extension
+    storage_names = {"JPEG": "upload.jpg", "PNG": "upload.png", "WEBP": "upload.webp"}
+    with Image.open(BytesIO(contents)) as source:
+        image_format = source.format
+        if image_format not in storage_names and image_format not in {"HEIF", "AVIF"}:
+            raise HTTPException(status_code=415, detail="Use a JPEG, PNG, WebP, HEIC/HEIF or AVIF photo.")
+
+        #read the pixels now so decoding errors happen before classification
+        source.load()
+
+        if image_format in storage_names:
+            return contents, storage_names[image_format]
+
+        #convert HEIF and AVIF photos into an orientation-corrected RGB PNG
+        rgb = ImageOps.exif_transpose(source).convert("RGB")
+        with BytesIO() as output:
+            rgb.save(output, format="PNG")
+            return output.getvalue(), "upload.png"
+
 #this is the API endpoint for uploading, classifying and saving the images database records
 @app.post("/upload")
 async def upload_image(image: UploadFile):
@@ -173,18 +199,17 @@ async def upload_image(image: UploadFile):
         if not contents:
             raise HTTPException(status_code=400, detail="The uploaded file is empty")
 
-        #use the supported image file formats by the storage function only
-        if not image.filename or Path(image.filename).suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
-            raise HTTPException(status_code=400, detail="Please use image file formats: JPG, JPEG, PNG or WebP only")
+        #check the upload and convert HEIC or AVIF to PNG if needed
+        try:
+            prepared_bytes, storage_name = await run_in_threadpool (prepare_upload, contents)
+        except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError) as error:
+            raise HTTPException(status_code=400, detail="This image could not be opened. It may be damaged or unreadable.") from error
+        
+        #send the prepared image to the model
+        result = await run_in_threadpool(classify_image, prepared_bytes)
 
-        #this is set up is new for the images to be sent to the model setup in aim.py for classification
-        result = await run_in_threadpool(classify_image, contents)
-
-        #use the class name returned by the model
-        classification = result["classification"]
-
-        #save the image and send its details to SQLite
-        saved_asset = await run_in_threadpool(save_classified_asset, contents, image.filename, classification, result["confidence"])
+        #save the same image the model used, with the correct file extension
+        saved_asset = await run_in_threadpool(save_classified_asset, prepared_bytes, storage_name, result["classification"], result["confidence"])
 
         #receive the details in the webpage after saving to SQlite database has completed
         return {"file": image.filename, "image_size": len(contents), **saved_asset}
