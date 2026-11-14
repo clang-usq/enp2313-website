@@ -198,7 +198,7 @@ section .card:has(#image) {
     border-radius: 10px;
     background: var(--dark);
     color: var(--white);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }

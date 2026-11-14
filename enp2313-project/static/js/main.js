@@ -6,10 +6,13 @@ const classificationRequestButton = document.getElementById('classification-requ
 //upload button on the classification page
 if (classificationRequestButton) {classificationRequestButton.addEventListener('click', uploadImage);}
 let uploadInProgress = false;
+let imageWasSaved = false;
 
 async function uploadImage() {
     //this will block uploads preventing multiple uploads at the same time
     if (uploadInProgress) return;
+
+    if (imageWasSaved) {imageInput.click(); return}
 
     const file = imageInput.files[0]; results.style.display = 'flex'; confidenceEstimate.textContent = '';
 
@@ -21,15 +24,19 @@ async function uploadImage() {
         const response = await fetch('/upload', {method: 'POST', body: imageData});
         const data = await response.json();
 
-        //keep the response matched to the current image.
+        //keep the response matched to the current image
         if (imageInput.files[0] !== file) return;
 
         if (!response.ok) {throw new Error(data.detail || `Server returned status ${response.status}`)}
+        if (data.saved === true) {imageWasSaved = true; classificationRequestButton.textContent = 'Choose Another Image'}
+        const displayNames = {"capacitor banks": "Capacitor Bank", "circuit breakers": "Circuit Breaker", "regulator": "Regulator", "switchgear": "Switchgear", "transformer": "Transformer"};
+        const prediction = displayNames[data.prediction] ?? data.prediction;
 
-        classificationLabel.textContent = `Classification: ${data.classification} | Saved asset ID: ${data.id}`;
-        confidenceEstimate.textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`}
+        if (data.classification === "unclassified") {classificationLabel.innerText = `Classification: Unclassified | Prediction: ${prediction}\n` + "*Confidence below threshold - Saved for review*";}
+            else {classificationLabel.textContent = `Classification: ${prediction} | Saved asset ID: ${data.id}`}
+            confidenceEstimate.textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`}
 
-    catch (error) {if (imageInput.files[0] !== file) return;
+        catch (error) {if (imageInput.files[0] !== file) return;
         classificationLabel.textContent = `Upload failed: ${error.message}`;
         confidenceEstimate.textContent = '';
         console.error('Upload error:', error)}
@@ -55,10 +62,9 @@ if (image && imageInput) {
         const file = event.target.files[0];
         if (!file) return;
 
+        imageWasSaved = false; classificationRequestButton.textContent = 'Classify Image';
         classificationLabel.textContent = 'Image selected. Click Classify Image to upload.'; confidenceEstimate.textContent = '';
-
         const reader = new FileReader();
-
         reader.onload = () => {if (imageInput.files[0] !== file) return;
             image.src = reader.result;
             image.hidden = false;
@@ -126,14 +132,7 @@ async function loadAssets(page = 1) {
                 : `${(asset.confidence * 100).toFixed(1)}%`;
 
             const values = [
-                asset.id,
-                asset.classification,
-                confidence,
-                asset.latitude,
-                asset.longitude,
-                asset.timestamp,
-                asset.file_path
-            ];
+                asset.id, asset.classification, asset.prediction, confidence, asset.latitude, asset.longitude, asset.timestamp, asset.file_path];
 
             // Add each database value as plain text.
             for (const value of values) {
@@ -151,5 +150,3 @@ async function loadAssets(page = 1) {
 }
 
 loadAssets();
-
-

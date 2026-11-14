@@ -16,9 +16,13 @@ from fastapi.concurrency import run_in_threadpool
 app = FastAPI()
 
 #define the actual directory
+#image classification directories are defined in aim.py
 BASE_DIR = Path(__file__).resolve().parent
 VIEWS = BASE_DIR / "views"
 DATABASE_PATH = BASE_DIR / "classifiedSubstationAssets.db"
+
+#image classification confidence minimum acceptance threshold for saving to the database
+MIN_SAVE_CONFIDENCE = 0.70
 
 ######defining all image directories
 #define the base image directory
@@ -60,12 +64,21 @@ def save_classified_asset(image_bytes, filename, classification, confidence, lat
 
     classification = classification.strip().lower()
 
-    #Should add a cut off confidence threshold here to prevent saving low confidence predictions | ###TBC####
+    #confidence set to float and check if it is between 0 and 1
     confidence = float(confidence)
     if not 0 <= confidence <= 1:
         raise ValueError("Confidence must be between 0 and 1")
 
-    folder = get_asset_folder(classification)
+    #keeps the models best prediction and records unclassified images to an unclassified folder
+    prediction = classification
+    folder = get_asset_folder(prediction)
+
+    #below 70%, record the image as unclassified and use the review folder
+    if confidence < MIN_SAVE_CONFIDENCE:
+        classification = "unclassified"
+        folder = IMAGE_DIR / "unclassified"
+        folder.mkdir(parents=True, exist_ok=True)
+
     asset_name = classification.replace(" ", "")
     upload_date = datetime.now().strftime("%Y-%m-%d")
     created_path = None
@@ -74,30 +87,30 @@ def save_classified_asset(image_bytes, filename, classification, confidence, lat
             cursor = conn.cursor()
             cursor.execute("BEGIN IMMEDIATE")
 
-            # Insert the image details and obtain its database ID.
-            cursor.execute("INSERT INTO classifiedSubstationAssets (classification, confidence, latitude, longitude) VALUES (?, ?, ?, ?)", (classification, confidence, latitude, longitude))
+            #insert the image details and obtain its database ID
+            cursor.execute("INSERT INTO classifiedSubstationAssets (classification, confidence, prediction, latitude, longitude) VALUES (?, ?, ?, ?, ?)", (classification, confidence, prediction, latitude, longitude))
             asset_id = cursor.lastrowid
 
-            # Use the database ID in the image filename.
+            #use the database ID in the image filename
             saved_filename = (f"{asset_name}asset{asset_id}({upload_date}){extension}")
             saved_path = folder / saved_filename
 
-            # Save without overwriting an existing file.
+            #save without overwriting an existing file
             with saved_path.open("xb") as image_file:
                 created_path = saved_path
                 image_file.write(image_bytes)
 
-            # Add the saved path to the same database record.
+            #add the saved path to the same database record
             file_path = saved_path.relative_to(IMAGE_DIR).as_posix()
 
             cursor.execute("UPDATE classifiedSubstationAssets SET file_path = ? WHERE id = ?", (file_path, asset_id))
             conn.commit()
 
     except Exception:
-        # Remove only a file created during this attempt.
+        #remove only a file created during this attempt
         if created_path is not None: created_path.unlink(missing_ok=True)
         raise
-    return {"id": asset_id, "classification": classification, "confidence": confidence, "file_path": file_path}
+    return {"saved": True, "id": asset_id, "classification": classification, "prediction": prediction, "confidence": confidence, "file_path": file_path}
 
 #mounts the static path for js, css and images
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
@@ -191,7 +204,7 @@ async def asset_database():
 #this is the Sqlite database path for the local development API path
 with closing(sqlite3.connect(DATABASE_PATH, timeout=10)) as conn:
     cursor = conn.cursor()
-    cursor.execute("CREATE TABLE IF NOT EXISTS classifiedSubstationAssets (id INTEGER PRIMARY KEY AUTOINCREMENT, classification TEXT, confidence REAL, latitude REAL, longitude REAL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP, file_path TEXT)")
+    cursor.execute("CREATE TABLE IF NOT EXISTS classifiedSubstationAssets (id INTEGER PRIMARY KEY AUTOINCREMENT, classification TEXT, prediction TEXT, confidence REAL, latitude REAL, longitude REAL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP, file_path TEXT)")
     conn.commit()
 
 #this is an example API endpoint for testing the database table connection
@@ -215,7 +228,7 @@ def get_assets(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=1
         total = cursor.fetchone()["total"]
 
         #Read all saved assets, with the newest records first
-        cursor.execute("SELECT id, classification, confidence, latitude, longitude, timestamp, file_path FROM classifiedSubstationAssets ORDER BY id DESC LIMIT ? OFFSET ?", (page_size, offset))
+        cursor.execute("SELECT id, classification, prediction,confidence, latitude, longitude, timestamp, file_path FROM classifiedSubstationAssets ORDER BY id DESC LIMIT ? OFFSET ?", (page_size, offset))
         assets = cursor.fetchall()
     #return the records and pagination information.
     return {"items": [dict(asset) for asset in assets], "total": total, "page": page, "page_size": page_size, "total_pages": (total + page_size - 1) // page_size}
