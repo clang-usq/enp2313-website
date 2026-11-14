@@ -8,42 +8,74 @@ if (classificationRequestButton) {classificationRequestButton.addEventListener('
 let uploadInProgress = false;
 let readyForNextImage = false;
 
+const displayNames = {'capacitor banks': 'Capacitor Bank', 'circuit breakers': 'Circuit Breaker', 'regulator': 'Regulator', 'switchgear': 'Switchgear', 'transformer': 'Transformer'};
 async function uploadImage() {
-    //this will block uploads preventing multiple uploads at the same time
     if (uploadInProgress) return;
-
     if (readyForNextImage) {imageInput.click(); return}
 
-    const file = imageInput.files[0]; results.style.display = 'flex'; confidenceEstimate.textContent = '';
+    const files = Array.from(imageInput.files);
+    const batch = files.length > 1;
+    const cards = document.querySelectorAll('#image-preview-grid .image-result');
 
-    if (!file) {classificationLabel.textContent = 'Choose an image first.'; return;}
+    results.style.display = 'flex'; confidenceEstimate.textContent = '';
 
-    uploadInProgress = true; classificationLabel.textContent = 'Classifying and saving image...';
+    if (!files.length) {classificationLabel.textContent = 'Choose an image first.'; return}
 
-    try {const imageData = new FormData(); imageData.append('image', file);
-        const response = await fetch('/upload', {method: 'POST', body: imageData});
-        const data = await response.json();
+    uploadInProgress = true; imageInput.disabled = true; classificationRequestButton.disabled = true; let saved = 0;
 
-        //keep the response matched to the current image
-        if (imageInput.files[0] !== file) return;
+    try {for (const [i, file] of files.entries()) {
+            const output = batch ? cards[i] : classificationLabel;
+            classificationLabel.textContent = `Processing ${i + 1} of ${files.length}…`;
+            output.textContent = 'Classifying…';
 
-        //offer another image after a save or when this file cannot be used
-        if (data.saved === true || response.status === 400 || response.status === 415) {readyForNextImage = true; classificationRequestButton.textContent = 'Choose Another Image'}
-        if (!response.ok) {throw new Error(data.detail || `Server returned status ${response.status}`)}
+            try {const form = new FormData(); form.append('image', file);
 
-        const displayNames = {"capacitor banks": "Capacitor Bank", "circuit breakers": "Circuit Breaker", "regulator": "Regulator", "switchgear": "Switchgear", "transformer": "Transformer"};
-        const prediction = displayNames[data.prediction] ?? data.prediction;
+                const response = await fetch('/upload', { method: 'POST', body: form });
+                const data = await response.json();
 
-        if (data.classification === "unclassified") {classificationLabel.innerText = `Classification: Unclassified | Prediction: ${prediction}\n` + "*Confidence below threshold - Saved for review*";}
-            else {classificationLabel.textContent = `Classification: ${prediction} | Saved asset ID: ${data.id}`}
-            confidenceEstimate.textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`}
+                if (!response.ok) {
+                    if ([400, 415].includes(response.status)) readyForNextImage = true;
+                    throw new Error(data.detail || `Server returned ${response.status}`);
+                }
 
-        catch (error) {if (imageInput.files[0] !== file) return;
-        classificationLabel.textContent = `Upload failed: ${error.message}`;
-        confidenceEstimate.textContent = '';
-        console.error('Upload error:', error)}
+                const prediction = displayNames[data.prediction] ?? data.prediction;
+                const confidence = `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+                const label = data.classification === 'unclassified'
+                    ? `Classification: Unclassified | Prediction: ${prediction}\n*Confidence below threshold - Saved for review*`
+                    : `Classification: ${prediction}`;
+                const id = `Saved asset ID: ${data.id}`;
 
-     finally {uploadInProgress = false}
+                if (batch) {output.innerText = `${label}\n${confidence}\n${id}`}
+                    else {
+                    output.innerText = data.classification === 'unclassified'
+                        ? label
+                        : `${label} | ${id}`;
+                    confidenceEstimate.textContent = confidence;
+                }
+
+                saved++;
+                readyForNextImage = true;
+            } catch (error) {
+                // Show the error on this photo and continue with the next one.
+                output.textContent = `Upload failed: ${error.message}`;
+            }
+        }
+
+        if (batch) {
+            classificationLabel.textContent = `${saved} of ${files.length} images saved.`;
+            readyForNextImage = true;
+        }
+
+        if (readyForNextImage) {
+            classificationRequestButton.textContent = batch
+                ? 'Choose More Images'
+                : 'Choose Another Image';
+        }
+    } finally {
+        uploadInProgress = false;
+        imageInput.disabled = false;
+        classificationRequestButton.disabled = false;
+    }
 }
 
 //image constants 
@@ -61,6 +93,49 @@ const classificationLabel = document.getElementById('classification');
 //Show the selected image before uploading it
 if (image && imageInput) {
     imageInput.addEventListener('change', (event) => {
+        const files = event.target.files;
+if (!files.length) return;
+
+const grid = document.getElementById('image-preview-grid');
+const isBatch = files.length > 1;
+
+grid.replaceChildren();
+grid.hidden = !isBatch;
+image.closest('.card').hidden = isBatch;
+
+if (isBatch) {
+    readyForNextImage = false;
+    classificationRequestButton.textContent = `Classify ${files.length} Images`;
+    classificationLabel.textContent = `${files.length} images selected.`;
+    confidenceEstimate.textContent = '';
+    results.style.display = 'flex';
+
+    for (const file of files) {
+        const card = document.createElement('figure');
+        const thumbnail = document.createElement('img');
+        const filename = document.createElement('figcaption');
+        const result = document.createElement('p');
+
+        filename.textContent = file.name;
+        result.className = 'image-result';
+        result.textContent = 'Ready to classify';
+
+        thumbnail.alt = '';
+        thumbnail.width = 140;
+        const previewUrl = URL.createObjectURL(file);
+        thumbnail.onload = () => URL.revokeObjectURL(previewUrl);
+        thumbnail.onerror = () => {
+            URL.revokeObjectURL(previewUrl);
+            thumbnail.remove();
+        };
+        thumbnail.src = previewUrl;
+
+        card.append(thumbnail, filename, result);
+        grid.append(card);
+    }
+
+    return;
+}
         const file = event.target.files[0];
         if (!file) return;
 

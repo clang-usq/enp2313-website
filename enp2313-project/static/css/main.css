@@ -357,3 +357,17 @@ input:focus-visible {
     opacity: 0.45;
     cursor: not-allowed;
 }
+#image-preview-grid:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 16px;
+}
+
+#image-preview-grid figure {
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
