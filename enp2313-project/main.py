@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from certifi import contents
 from base64 import b64encode
 from fastapi import FastAPI, UploadFile, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -9,11 +8,12 @@ from contextlib import closing
 from datetime import datetime
 import sqlite3
 import os
+import struct
 
 #model image uploads & run imports:
 from aim import classify_image
 from io import BytesIO
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import ExifTags, Image, ImageOps, UnidentifiedImageError
 from pillow_heif import register_heif_opener
 from fastapi.concurrency import run_in_threadpool
 
@@ -169,9 +169,41 @@ async def example_endpoint():
 async def system_overview():
     return FileResponse( VIEWS / "system_overview.html")
 
+def gps_degrees(parts, ref, positive, negative, limit):
+    #camera GPS coordinates are stored as degrees, minutes and seconds.
+    if isinstance(ref, bytes):
+        ref = ref.decode("ascii")
+
+    degrees, minutes, seconds = map(float, parts)
+
+    if ref not in (positive, negative):
+        raise ValueError("Unknown GPS direction")
+    if not (degrees >= 0 and 0 <= minutes < 60 and 0 <= seconds < 60):
+        raise ValueError("Invalid GPS coordinate")
+
+    value = degrees + minutes / 60 + seconds / 3600
+    if not 0 <= value <= limit:
+        raise ValueError("GPS coordinate out of range")
+
+    return -value if ref == negative else value
+
+def read_gps(source):
+    #read the GPS tags embedded in the original photo
+    tags = ExifTags.GPS
+    try:
+        gps = source.getexif().get_ifd(ExifTags.IFD.GPSInfo)
+
+        latitude = gps_degrees(gps[tags.GPSLatitude], gps[tags.GPSLatitudeRef], "N", "S", 90)
+        longitude = gps_degrees(gps[tags.GPSLongitude], gps[tags.GPSLongitudeRef], "E", "W", 180)
+        return latitude, longitude
+
+    except (KeyError, IndexError, TypeError, ValueError, ArithmeticError, OSError, SyntaxError, struct.error):
+        #Note: a photo can still be classified if its GPS data is missing or unreadable
+        return None, None
+    
 #this function prepares the uploaded image for storage, converting HEIF and AVIF images to JPEG
 def prepare_upload(contents):
-    #use the detected image format to choose the storage extension
+    #uses the detected image format to choose the storage extension
     storage_names = {"JPEG": "upload.jpg", "PNG": "upload.png", "WEBP": "upload.webp"}
     with Image.open(BytesIO(contents)) as source:
         image_format = source.format
@@ -180,15 +212,16 @@ def prepare_upload(contents):
 
         #read the pixels now so decoding errors happen before classification
         source.load()
+        latitude, longitude = read_gps(source)
 
         if image_format in storage_names:
-            return contents, storage_names[image_format]
+            return contents, storage_names[image_format], latitude, longitude
 
         #this converts upload HEIF and AVIF photos into an orientation corrected RGB jpg
         rgb = ImageOps.exif_transpose(source).convert("RGB")
         with BytesIO() as output:
             rgb.save(output, format="JPEG")
-            return output.getvalue(), "upload.jpg"
+            return output.getvalue(), "upload.jpg", latitude, longitude
 
 #this is the API endpoint for uploading, classifying and saving the images database records
 @app.post("/upload")
@@ -201,7 +234,7 @@ async def upload_image(image: UploadFile, heif_preview: bool = False):
 
         #check the upload and convert HEIC or AVIF to JPEG
         try:
-            prepared_bytes, storage_name = await run_in_threadpool (prepare_upload, contents)
+            prepared_bytes, storage_name, latitude, longitude = await run_in_threadpool(prepare_upload, contents)
         except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError) as error:
             raise HTTPException(status_code=400, detail="This image could not be opened. It may be damaged or unreadable.") from error
         
@@ -209,7 +242,7 @@ async def upload_image(image: UploadFile, heif_preview: bool = False):
         result = await run_in_threadpool(classify_image, prepared_bytes)
 
         #save the same image the model used, with the correct file extension
-        saved_asset = await run_in_threadpool(save_classified_asset, prepared_bytes, storage_name, result["classification"], result["confidence"])
+        saved_asset = await run_in_threadpool(save_classified_asset, prepared_bytes, storage_name, result["classification"], result["confidence"], latitude, longitude)
 
         if heif_preview and storage_name == "upload.jpg":
             encoded = b64encode(prepared_bytes).decode("ascii")

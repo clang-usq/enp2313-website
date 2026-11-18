@@ -33,10 +33,13 @@ async function uploadImage() {
                 let uploadUrl = '/upload';
                 const card = batch ? output.closest('figure') : null;
 
-                if (card && /\.(heic|heif)$/i.test(file.name)) {const thumbnail = card.querySelector('img'); const canDisplay = thumbnail
-                    ? await thumbnail.decode().then(() => true, () => false): false;
+                if (/\.(heic|heif)$/i.test(file.name)) {
+                    const thumbnail = card?.querySelector('img');
+                    const canDisplay = thumbnail
+                        && await thumbnail.decode().then(() => true, () => false);
 
-                if (!canDisplay) {uploadUrl += '?heif_preview=true'}}
+                    if (!canDisplay) uploadUrl += '?heif_preview=true';
+                }
 
                 const response = await fetch(uploadUrl, { method: 'POST', body: form });
                 const data = await response.json();
@@ -49,6 +52,8 @@ async function uploadImage() {
                 if (card && data.preview_url) {
                     const preview = document.createElement('img'); preview.src = data.preview_url; preview.alt = file.name;
                     preview.width = 140; card.querySelector('img')?.remove(); card.prepend(preview)}
+
+                if (!batch && data.preview_url) {image.src = data.preview_url; image.alt = file.name; image.hidden = false}
 
                 const prediction = displayNames[data.prediction] ?? data.prediction;
                 const confidence = `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
@@ -154,7 +159,9 @@ if (isBatch) {
         readyForNextImage = false; classificationRequestButton.textContent = 'Classify Image';
         classificationLabel.textContent = 'Image selected. Click Classify Image to upload.'; confidenceEstimate.textContent = '';
         const reader = new FileReader();
-        reader.onload = () => {if (imageInput.files[0] !== file) return;
+        reader.onload = () => {
+            if (imageInput.files[0] !== file) return;
+            if (readyForNextImage && /\.(heic|heif)$/i.test(file.name)) return;
             image.src = reader.result;
             image.hidden = false;
             results.style.display = 'flex'}; reader.readAsDataURL(file)
