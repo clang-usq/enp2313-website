@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from certifi import contents
-from certifi import contents
+from base64 import b64encode
 from fastapi import FastAPI, UploadFile, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -169,7 +169,7 @@ async def example_endpoint():
 async def system_overview():
     return FileResponse( VIEWS / "system_overview.html")
 
-#this function prepares the uploaded image for storage, converting HEIF and AVIF images to PNG
+#this function prepares the uploaded image for storage, converting HEIF and AVIF images to JPEG
 def prepare_upload(contents):
     #use the detected image format to choose the storage extension
     storage_names = {"JPEG": "upload.jpg", "PNG": "upload.png", "WEBP": "upload.webp"}
@@ -184,22 +184,22 @@ def prepare_upload(contents):
         if image_format in storage_names:
             return contents, storage_names[image_format]
 
-        #convert HEIF and AVIF photos into an orientation-corrected RGB PNG
+        #this converts upload HEIF and AVIF photos into an orientation corrected RGB jpg
         rgb = ImageOps.exif_transpose(source).convert("RGB")
         with BytesIO() as output:
-            rgb.save(output, format="PNG")
-            return output.getvalue(), "upload.png"
+            rgb.save(output, format="JPEG")
+            return output.getvalue(), "upload.jpg"
 
 #this is the API endpoint for uploading, classifying and saving the images database records
 @app.post("/upload")
-async def upload_image(image: UploadFile):
+async def upload_image(image: UploadFile, heif_preview: bool = False):
     print('Running upload_image fn()')
     try:
         contents = await image.read()
         if not contents:
             raise HTTPException(status_code=400, detail="The uploaded file is empty")
 
-        #check the upload and convert HEIC or AVIF to PNG if needed
+        #check the upload and convert HEIC or AVIF to JPEG
         try:
             prepared_bytes, storage_name = await run_in_threadpool (prepare_upload, contents)
         except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError) as error:
@@ -210,6 +210,10 @@ async def upload_image(image: UploadFile):
 
         #save the same image the model used, with the correct file extension
         saved_asset = await run_in_threadpool(save_classified_asset, prepared_bytes, storage_name, result["classification"], result["confidence"])
+
+        if heif_preview and storage_name == "upload.jpg":
+            encoded = b64encode(prepared_bytes).decode("ascii")
+            saved_asset["preview_url"] = f"data:image/jpeg;base64,{encoded}"
 
         #receive the details in the webpage after saving to SQlite database has completed
         return {"file": image.filename, "image_size": len(contents), **saved_asset}

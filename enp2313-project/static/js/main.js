@@ -30,13 +30,25 @@ async function uploadImage() {
 
             try {const form = new FormData(); form.append('image', file);
 
-                const response = await fetch('/upload', { method: 'POST', body: form });
+                let uploadUrl = '/upload';
+                const card = batch ? output.closest('figure') : null;
+
+                if (card && /\.(heic|heif)$/i.test(file.name)) {const thumbnail = card.querySelector('img'); const canDisplay = thumbnail
+                    ? await thumbnail.decode().then(() => true, () => false): false;
+
+                if (!canDisplay) {uploadUrl += '?heif_preview=true'}}
+
+                const response = await fetch(uploadUrl, { method: 'POST', body: form });
                 const data = await response.json();
 
                 if (!response.ok) {
                     if ([400, 415].includes(response.status)) readyForNextImage = true;
                     throw new Error(data.detail || `Server returned ${response.status}`);
                 }
+
+                if (card && data.preview_url) {
+                    const preview = document.createElement('img'); preview.src = data.preview_url; preview.alt = file.name;
+                    preview.width = 140; card.querySelector('img')?.remove(); card.prepend(preview)}
 
                 const prediction = displayNames[data.prediction] ?? data.prediction;
                 const confidence = `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
