@@ -5,7 +5,8 @@ from fastapi import FastAPI, UploadFile, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import closing
-from datetime import datetime
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 import sqlite3
 import os
 import struct
@@ -25,6 +26,13 @@ app = FastAPI()
 BASE_DIR = Path(__file__).resolve().parent
 VIEWS = BASE_DIR / "views"
 DATABASE_PATH = BASE_DIR / "classifiedSubstationAssets.db"
+
+#define the timezone
+AIM_TIMEZONE = ZoneInfo(os.getenv("AIM_TIMEZONE", "Australia/Brisbane"))
+
+def set_local_time(sqlite_timestamp):
+    utc_time = datetime.fromisoformat(sqlite_timestamp).replace(tzinfo=UTC)
+    return utc_time.astimezone(AIM_TIMEZONE)
 
 #image classification confidence minimum acceptance threshold for saving to the database
 MIN_SAVE_CONFIDENCE = 0.70
@@ -85,7 +93,6 @@ def save_classified_asset(image_bytes, filename, classification, confidence, lat
         folder.mkdir(parents=True, exist_ok=True)
 
     asset_name = classification.replace(" ", "")
-    upload_date = datetime.now().strftime("%Y-%m-%d")
     created_path = None
     try:
         with closing(sqlite3.connect(DATABASE_PATH, timeout=10)) as conn:
@@ -93,8 +100,9 @@ def save_classified_asset(image_bytes, filename, classification, confidence, lat
             cursor.execute("BEGIN IMMEDIATE")
 
             #insert the image details and obtain its database ID
-            cursor.execute("INSERT INTO classifiedSubstationAssets (classification, confidence, prediction, latitude, longitude) VALUES (?, ?, ?, ?, ?)", (classification, confidence, prediction, latitude, longitude))
-            asset_id = cursor.lastrowid
+            cursor.execute("INSERT INTO classifiedSubstationAssets (classification, confidence, prediction, latitude, longitude) VALUES (?, ?, ?, ?, ?) RETURNING id, timestamp", (classification, confidence, prediction, latitude, longitude))
+            asset_id, saved_utc = cursor.fetchone()
+            upload_date = set_local_time(saved_utc).date().isoformat()
 
             #use the database ID in the image filename
             saved_filename = (f"{asset_name}asset{asset_id}({upload_date}){extension}")
@@ -292,6 +300,13 @@ def get_assets(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=1
         #Read all saved assets, with the newest records first
         cursor.execute("SELECT id, classification, prediction,confidence, latitude, longitude, timestamp, file_path FROM classifiedSubstationAssets ORDER BY id DESC LIMIT ? OFFSET ?", (page_size, offset))
         assets = cursor.fetchall()
-    #return the records and pagination information.
-    return {"items": [dict(asset) for asset in assets], "total": total, "page": page, "page_size": page_size, "total_pages": (total + page_size - 1) // page_size}
+    #this will return the records and pagination information and sets time stamp to location.
+        items = []
+    for asset in assets:
+        item = dict(asset)
+        item["saved_local"] = None
+        if item["timestamp"]:
+            item["saved_local"] = set_local_time(item["timestamp"]).strftime("%d/%m/%Y %H:%M:%S %Z")
+        items.append(item)
+    return {"items": items, "total": total, "page": page, "page_size": page_size, "total_pages": (total + page_size - 1) // page_size}
 

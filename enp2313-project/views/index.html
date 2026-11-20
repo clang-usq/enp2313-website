@@ -43,7 +43,6 @@
                     training and applies transfer learning to the equipment
                     categories relevant to this project.
                 </p>
-            </ul>
         </div>
  <div>
             <h2>Purpose and Applications</h2>
@@ -113,22 +112,37 @@
             <h2>Getting Started</h2>
 
             <div class="card">
-                <h3>Classify an Equipment Image</h3>
-
+                <h3>Classify equipment photos</h3>
+                
                 <p>
-                    Upload a photograph of electrical equipment to obtain a
-                    predicted equipment category and the model's confidence
-                    score.
-                </p>
-
-                <p>
-                    For best results, use a clear image where the equipment
-                    is visible and not significantly obstructed.
+                    Upload one or multiple photographs of electrical equipment taken from a site inspection.
+                    Then select <strong>Classify Image(s)</strong> to see the model's prediction and confidence score for each photo.
+                    For best results, use a clear image where the equipment is visible and not significantly obstructed.
                 </p>
 
                 <a href="/image-classifier" class="image-upload">
                     Open Image Classification
                 </a>
+            </div>
+        </div>
+
+        <div>
+            <h2>Asset Database</h2>
+
+            <div class="card">
+                <p>
+                    After a site visit, engineers and users can open the
+                    <a href="/asset-database">Asset Database</a> to review their photo records.
+                    Each record shows the asset ID, model prediction, confidence score, save time
+                    and file path. GPS coordinates are shown when available in the photo’s metadata.
+                </p>
+
+                <p>
+                    When confidence is 70% or higher, AIM files the photo under the
+                    predicted equipment type. Below 70%, AIM saves it in the
+                    unclassified folder for review. The record keeps the original
+                    prediction so an engineer or user can see which equipment type the model suggested.
+                </p>
             </div>
         </div>
 
@@ -138,100 +152,6 @@
             <div class="card">
                 <p>
                     AIM is intended to assist with equipment identification,
-                    not replace engineering judgement or formal asset
-                    verification. The predicted category may be incorrect,
-                    particularly when images are unclear or equipment types
-                    have similar visual features.
-                </p>
-
-                <p>
-                    Users should verify classifications before using the
-                    results for operational, maintenance or asset management
-                    purposes.
-                </p>
-            </div>
-        </div>
-         <div>
-            <h2>Applications</h2>
-
-            <div class="card">
-                <p>
-                    Identifying equipment correctly and efficiently can assist with maintaining accurate asset
-                    records and directing information to the appropriate
-                    engineering teams.
-                </p>
-
-                <p>
-                    AIM is being developed to investigate how machine learning
-                    can support this process. By providing an initial
-                    classification from an uploaded photograph the image will be sorted into its
-                    appropriate category.
-                </p>
-
-                <ul>
-                    <li>
-                        <strong>Asset Maintenance:</strong>
-                        Assist with identifying equipment from field
-                        photographs.
-                    </li>
-                    <li>
-                        <strong>Network Data:</strong>
-                        Support the organisation and review of asset images.
-                    </li>
-                    <li>
-                        <strong>Standards and Engineering:</strong>
-                        Provide an additional tool for identifying equipment
-                        types during engineering workflows.
-                    </li>
-                </ul>
-            </div>
-        </div>
-         <div>
-            <h2>Equipment Classification</h2>
-
-            <p>
-                Our AIM tool is focused on five electrical equipment
-                categories:
-            </p>
-
-            <div class="card">
-                <ul>
-                    <li>Transformers</li>
-                    <li>Switchgear</li>
-                    <li>Circuit Breakers</li>
-                    <li>Capacitor Banks</li>
-                    <li>Regulators</li>
-                </ul>
-
-                <p>
-                    Classification performance depends on the quality of the
-                    uploaded image.
-                </p>
-            </div>
-        </div>
-          <div>
-            <h2>Getting Started</h2>
-
-            <div class="card">
-                <h3>Classify an Equipment Image</h3>
-
-                <p>
-                    Upload a photograph of your electrical equipment to obtain a
-                    predicted equipment category and the model's confidence
-                    score.
-                </p>
-
-                <a href="/image-classifier" class="image-upload">
-                    Open Image Classification
-                </a>
-            </div>
-        </div>
-        <div>
-            <h2>Important Information</h2>
-
-            <div class="card">
-                <p>
-                     Our AIM tool is intended to assist with equipment identification,
                     not replace engineering judgement or formal asset
                     verification. The predicted category may be incorrect,
                     particularly when images are unclear or equipment types

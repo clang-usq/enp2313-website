@@ -228,7 +228,7 @@ async function loadAssets(page = 1) {
                 : `${(asset.confidence * 100).toFixed(1)}%`;
 
             const values = [
-                asset.id, asset.classification, asset.prediction, confidence, asset.latitude, asset.longitude, asset.timestamp, asset.file_path];
+                asset.id, asset.classification, asset.prediction, confidence, asset.latitude, asset.longitude, asset.saved_local, asset.file_path];
 
             // Add each database value as plain text.
             for (const value of values) {
