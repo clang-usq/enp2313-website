@@ -23,7 +23,8 @@
         <div class="section-links">
             <h2>Navigation</h2>
             <a href="#system-overview">System Overview</a>
-            <a href="#file-upload-model">File Upload Model</a>         
+            <a href="#file-upload-model">File Upload Model</a>
+            <a href="#equipment-labelling">Equipment Labelling</a>         
         </div>
 
 
@@ -140,8 +141,51 @@
                     
 
             </pre>
-        </section>
+            <h2 id="equipment-labelling">File Upload Model</h2>
+            <p>Equipment Labelling</p>
+            <pre class="mermaid">
+                flowchart TD
+                    A["278 labelled equipment photographs"] --> B["Split images within each class"]
+                    
+                    B --> C["164 training images"]
+                    B --> D["71 validation images"]
+                    B --> E["43 test images"]
+                    C --> F["One standard and three augmented views per image"]
+                    F --> G["656 training views per epoch"]
+            </pre>
 
+            <h2 id="pytorch-model-loading">File Upload Model</h2>
+            <p>PyTorch Model Loading</p>
+            <pre class="mermaid">
+                flowchart TB
+                    subgraph notebook["Standalone training notebook"]
+                        train("Train and evaluate the model")
+                        checkpoint("Export trained weights and class labels to .pth e.g run 1611-cl16")
+                        train --> checkpoint
+                    end
+
+                    subgraph webapp["Web application"]
+                        load("Load the .pth checkpoint at FastAPI startup")
+                        upload("Select and upload an image")
+                        prepare("Receive and preprocess the image")
+                        predict("Classify the image with the loaded model")
+                        save("Save the image in the predicted class folder")
+                        database("Record image details in SQLite")
+                        response("Return predicted class and confidence as JSON")
+                        display("Display predicted class and confidence")
+
+                        upload -->|HTTP POST| prepare
+                        prepare --> predict
+                        load --> predict
+                        predict --> save --> database
+                        predict --> response --> display
+                    end
+
+                    checkpoint --> load
+            </pre>
+
+        </section>
+        
 
     </main>
 
