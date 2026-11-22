@@ -35,7 +35,7 @@ def set_local_time(sqlite_timestamp):
     return utc_time.astimezone(AIM_TIMEZONE)
 
 #image classification confidence minimum acceptance threshold for saving to the database
-MIN_SAVE_CONFIDENCE = 0.70
+MIN_SAVE_CONFIDENCE = 0.80
 
 ######defining all image directories
 #define the base image directory
@@ -86,7 +86,7 @@ def save_classified_asset(image_bytes, filename, classification, confidence, lat
     prediction = classification
     folder = get_asset_folder(prediction)
 
-    #below 70%, record the image as unclassified and use the review folder
+    #this will record the image as unclassified and use the review folder if it falls below 80% confidence threshold
     if confidence < MIN_SAVE_CONFIDENCE:
         classification = "unclassified"
         folder = IMAGE_DIR / "unclassified"
