@@ -20,6 +20,11 @@ body {
     font-family: Arial, sans-serif;
 }
 
+.section-links a {
+    display: block;
+    margin-bottom: 10px;
+}
+
 /* Sidebar navigation */
 
 .sidebar {
